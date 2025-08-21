@@ -1,0 +1,47 @@
+package com.chemia.student.controller;
+
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.chemia.student.entity.Student;
+import com.chemia.student.service.StudentService;
+
+@RestController
+@RequestMapping("/api/student")
+public class StudentController {
+
+    @Autowired
+    private StudentService studentService;
+
+    // Register
+    @PostMapping("/register")
+    public ResponseEntity<Student> registerStudent(@RequestBody Student student) {
+        Student savedStudent = studentService.saveStudent(student);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedStudent);
+    }
+
+    // Update own info
+    @PutMapping("/update")
+    public ResponseEntity<Student> updateStudent(@RequestBody Student student) {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        Optional<Student> existingStudent = studentService.getStudentByEmail(email);
+
+        if (existingStudent.isPresent()) {
+            student.setId(existingStudent.get().getId());
+            student.setEmail(email); // email cannot be changed
+            Student updated = studentService.saveStudent(student);
+            return ResponseEntity.ok(updated);
+        }
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+    }
+}

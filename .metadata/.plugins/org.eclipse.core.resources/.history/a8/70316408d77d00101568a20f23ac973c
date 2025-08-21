@@ -1,0 +1,42 @@
+package com.chemia.student.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
+
+import com.chemia.student.entity.Student;
+import com.chemia.student.repository.StudentRepository;
+import com.chemia.student.service.StudentService;
+
+import java.util.Optional;
+@RestController
+@RequestMapping("/api/student")
+public class StudentController {
+
+    @Autowired
+    private StudentService studentService;
+
+    @Autowired
+    private StudentRepository studentRepository;
+
+    // Register
+    @PostMapping("/register")
+    public Student registerStudent(@RequestBody Student student) {
+        return studentService.saveStudent(student);
+    }
+
+    // Update own info
+    @PutMapping("/update")
+    public Student updateStudent(@RequestBody Student student) {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        Optional<Student> existingStudent = studentRepository.findByEmail(email);
+        if (existingStudent.isPresent()) {
+            student.setId(existingStudent.get().getId());
+            student.setEmail(email);
+            return studentService.saveStudent(student);
+        }
+        throw new RuntimeException("Student not found");
+    }
+
+    //  No search, no delete, no list endpoints here
+}

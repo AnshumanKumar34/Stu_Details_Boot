@@ -1,0 +1,48 @@
+package com.sims.controller;
+
+import com.sims.entity.Student;
+import com.sims.service.StudentService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/students")
+public class StudentController {
+
+    @Autowired
+    private StudentService studentService;
+
+    // Student Registration
+    @PostMapping("/register")
+    public ResponseEntity<?> registerStudent(@RequestBody Student student) {
+        try {
+            Student savedStudent = studentService.registerStudent(student);
+            return ResponseEntity.ok(savedStudent);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Error registering student: " + e.getMessage());
+        }
+    }
+
+    // Student Update Own Info
+    @PutMapping("/update")
+    public ResponseEntity<?> updateStudent(@RequestBody Student student) {
+        try {
+            String email = SecurityContextHolder.getContext().getAuthentication().getName();
+            Optional<Student> existingStudent = studentService.getStudentByEmail(email);
+            
+            if (existingStudent.isPresent()) {
+                student.setId(existingStudent.get().getId());
+                student.setEmail(email); // Ensure email doesn't change
+                Student updatedStudent = studentService.updateStudent(student);
+                return ResponseEntity.ok(updatedStudent);
+            }
+            return ResponseEntity.notFound().build();
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Error updating student: " + e.getMessage());
+        }
+    }
+}

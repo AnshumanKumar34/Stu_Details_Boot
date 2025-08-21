@@ -1,0 +1,5 @@
+package com.chemia.student.enums;
+
+public enum Course {
+
+}

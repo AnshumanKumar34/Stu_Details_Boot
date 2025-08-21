@@ -1,0 +1,55 @@
+package com.chemia.student.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import com.chemia.student.entity.Student;
+import com.chemia.student.service.StudentService;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/admin")
+public class AdminController {
+
+    @Autowired
+    private StudentService studentService;
+
+    // Add / Update student
+    @PostMapping("/add")
+    public Student addStudent(@RequestBody Student student) {
+        return studentService.saveStudent(student);
+    }
+
+    @PutMapping("/update/{id}")
+    public Student updateStudent(@PathVariable Long id, @RequestBody Student student) {
+        student.setId(id);
+        return studentService.saveStudent(student);
+    }
+
+    // Delete student
+    @DeleteMapping("/delete/{id}")
+    public String deleteStudent(@PathVariable Long id) {
+        studentService.deleteStudent(id);
+        return "Student deleted successfully";
+    }
+
+    // List all students
+    @GetMapping("/all")
+    public List<Student> getAllStudents() {
+        return studentService.getAllStudents();
+    }
+
+    // Search by name
+    @GetMapping("/search/name")
+    public List<Student> searchByName(@RequestParam String name) {
+        return studentService.searchStudentsByName(name);
+    }
+
+    // Search by roll number
+    @GetMapping("/search/roll")
+    public Optional<Student> searchByRollNumber(@RequestParam Long rollNumber) {
+        return studentService.getStudentByRollNumber(rollNumber);
+    }
+}
